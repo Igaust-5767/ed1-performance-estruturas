@@ -1,1 +1,171 @@
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include <math.h>
+#include <time.h>
 
+// tamanho maximo para 50000 elementos
+#define tamanho 50001
+
+typedef struct pilha {
+	int vetor[tamanho];
+	int topo;
+} Pilha;
+
+Pilha p;
+
+void inserir(int valor);  // push
+int remover();            // pop
+void imprimir();
+int verificarCheia();
+int verificarVazia();
+void inicializar();
+
+void inserir(int valor) {
+	if(!verificarCheia()) {
+		p.topo++;
+		p.vetor[p.topo] = valor;
+	} else {
+		printf("Nao eh possivel inserir: pilha cheia");
+	}
+}
+
+int remover() {
+	if(!verificarVazia()) {
+		int aux = p.vetor[p.topo];
+		p.topo--;
+		return aux;
+	} else {
+		printf("A pilha estah vazia.");
+		return 0;
+	}
+}
+
+void imprimir() {
+	int i;
+	if(!verificarVazia()) {
+		for(i = p.topo; i >= 0; i--) {
+			printf("%d ", p.vetor[i]);
+		}
+	} else {
+		printf("A pilha estah vazia.");
+	}
+}
+
+int verificarCheia() {
+	if(p.topo == tamanho - 1)
+		return 1;
+	else
+		return 0;
+}
+
+int verificarVazia() {
+	if(p.topo == -1)
+		return 1;
+	else
+		return 0;
+}
+
+void inicializar() {
+	p.topo = -1;
+}
+
+int numeroAleatorio(int low, int high) {
+    double d = (double) rand() / ((double) RAND_MAX + 1);
+    return low + (int)(d * (high - low + 1));
+}
+
+int obterDado() {
+	return numeroAleatorio(0, tamanho - 1);
+}
+
+// evita otimizacao do compilador (conforme orientacao do trabalho)
+// em testes grandes o printf deixa lento - comente se precisar
+void exibirDado(int valor) {
+	printf("\nElemento: %i", valor);
+	// volatile int x = valor;
+}
+
+double start, finish, elapsed;
+
+int main(int argc, char *argv[]) {
+	int opcao, valor, i, quantidade;
+	
+	srand(time(NULL));
+	
+	printf("Digite a quantidade de elementos para testar: ");
+	scanf("%d", &quantidade);
+	
+	if(quantidade >= tamanho) {
+		printf("\nQuantidade maior ou igual ao tamanho maximo da pilha (%d).\nAjuste e rode de novo.\n", tamanho - 1);
+		return 1;
+	}
+	
+	inicializar();
+	
+	do {
+		printf("\n     MENU - PILHA (memoria sequencial)");
+		printf("\n1. Inserir %d elementos na pilha", quantidade);	
+		printf("\n2. Remover %d elementos da pilha", quantidade);
+		printf("\n3. Imprimir a pilha");
+		printf("\n4. Inicializar pilha");
+        printf("\n5. Sair");
+		printf("\nDigite a opcao: ");
+		scanf("%d", &opcao);
+		
+		switch(opcao) {
+			case 1:
+				inicializar();
+				start = (double) clock();
+				for(i = 0; i < quantidade; i++) {
+					valor = obterDado();
+  			    	inserir(valor);
+  			    	exibirDado(valor);
+  				}
+  				finish = (double) clock();
+  				elapsed = finish - start;
+  				printf("\nForam utilizados %.2f clocks", elapsed);
+                break;
+            case 2:
+            	inicializar();
+            	// enche primeiro
+            	for(i = 0; i < quantidade; i++) {
+					valor = obterDado();
+  			    	inserir(valor);
+  				}
+            	start = (double) clock();
+            	for(i = 0; i < quantidade; i++) {
+   					valor = remover();
+   					exibirDado(valor);	
+				}
+				finish = (double) clock();
+  				elapsed = finish - start;
+  				printf("\nForam utilizados %.2f clocks", elapsed);
+				break;
+			case 3:
+				inicializar();
+            	for(i = 0; i < quantidade; i++) {
+					valor = obterDado();
+  			    	inserir(valor);
+  				}
+				start = (double) clock();
+                imprimir();
+				finish = (double) clock();
+  				elapsed = finish - start;
+  				printf("\nForam utilizados %.2f clocks", elapsed);
+				break;
+			case 4:
+				inicializar();
+				printf("\nPilha inicializada.");
+				break;
+			case 5:
+				printf("\nEncerrando o programa...");
+				break;
+			default:
+				printf("\nOpcao invalida. Escolha um numero de 1 a 5.");
+		}
+		
+	} while(opcao != 5);
+	
+	return 0;
+}
